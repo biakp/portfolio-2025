@@ -18,7 +18,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-[rgba(196,142,216,0.28)] bg-[#0A0A0F]">
       <div className="h-px bg-[linear-gradient(90deg,#C48ED8,#E879B9,#8796C4)]" />
       <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-2 px-4 py-3 sm:px-6">
-        <a href="#top" className="flex min-w-0 items-center gap-2">
+        <a href="#top" className="hit flex min-w-0 items-center gap-2">
           <span className="grid h-11 w-11 shrink-0 place-items-center border border-[#C48ED8] font-hud text-[10px] text-[#E879B9]">
             BK
           </span>

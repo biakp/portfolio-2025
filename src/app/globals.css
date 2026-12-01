@@ -240,13 +240,11 @@ main p {
   background-position: 0 0, 2px 2px;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .tile,
-  .hud,
-  .hud-solid {
-    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
-  }
+:is(button, a.hud, a.hud-solid, a.hit) {
+  position: relative;
+}
 
+@media (hover: hover) and (pointer: fine) {
   .tile:hover {
     border-color: #e879b9;
     background-image:
@@ -260,14 +258,61 @@ main p {
       linear-gradient(#e879b9, #e879b9);
   }
 
-  .hud:hover,
-  .hud-solid:hover {
-    border-color: #f08cc4;
-    box-shadow: inset 0 0 0 1px rgba(232, 121, 185, 0.45);
+  :is(button, a.hud, a.hud-solid, a.hit):hover,
+:is(button, a.hud, a.hud-solid, a.hit):focus-visible {
+  border-color: #f08cc4;
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 121, 185, 0.5),
+    0 0 18px rgba(232, 121, 185, 0.28);
+}
+
+  :is(a.hud, button.hud):hover:not([aria-pressed="true"]) {
+    background: rgba(232, 121, 185, 0.1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tile,
+  .hud,
+  .hud-solid,
+  button,
+  a.hit {
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease,
+      filter 160ms ease,
+      transform 160ms ease;
   }
 
-  .hud:hover {
-    background: rgba(232, 121, 185, 0.1);
+  :is(button, a.hud, a.hud-solid, a.hit):hover {
+    transform: translateY(-1px);
+  }
+
+  :is(button, a.hud, a.hud-solid, a.hit, .skip-link)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      100deg,
+      transparent 32%,
+      rgba(232, 121, 185, 0.2) 44%,
+      rgba(241, 237, 247, 0.92) 50%,
+      rgba(232, 121, 185, 0.2) 56%,
+      transparent 68%
+    );
+    background-repeat: no-repeat;
+    background-size: 220% 100%;
+    background-position: 120% 0;
+    opacity: 0;
+  }
+
+  :is(button, a.hud, a.hud-solid, a.hit, .skip-link):hover::before {
+    opacity: 1;
+    animation: btn-scan 900ms ease;
   }
 }
 
@@ -381,6 +426,51 @@ main p {
   }
 }
 
+@keyframes btn-scan {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+@keyframes btn-press {
+  0% {
+    opacity: 0.7;
+    background-size: 0% 0%;
+  }
+  100% {
+    opacity: 0;
+    background-size: 240% 240%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a.hud, a.hud-solid, a.hit, .skip-link)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(circle at center, rgba(241, 237, 247, 0.78) 0%, rgba(232, 121, 185, 0.55) 42%, transparent 70%);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 0 0;
+    opacity: 0;
+  }
+
+  :is(button, a.hud, a.hud-solid, a.hit, .skip-link):active {
+    transform: translateY(1px) scale(0.96);
+    filter: brightness(1.35);
+    transition-duration: 70ms;
+  }
+
+  :is(button, a.hud, a.hud-solid, a.hit, .skip-link):active::after {
+    animation: btn-press 460ms ease-out;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -391,8 +481,18 @@ main p {
   .hud,
   .hud:hover,
   .hud-solid,
-  .hud-solid:hover {
+  .hud-solid:hover,
+  button,
+  button:hover,
+  button:active,
+  a.hit,
+  a.hit:hover,
+  a.hit:active,
+  a.hud:active,
+  a.hud-solid:active {
     transition: none;
+    animation: none;
+    transform: none;
   }
 
   .pulse-dot,
@@ -451,4 +551,235 @@ main p {
 
 .skip-link:focus {
   transform: none;
+}
+
+.cyber-cursor {
+  display: none;
+  pointer-events: none;
+}
+
+html.custom-cursor .cyber-cursor {
+  display: block;
+}
+
+.cyber-cursor__trail,
+.cyber-cursor__reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms linear;
+  will-change: transform;
+}
+
+.cyber-cursor__reticle {
+  z-index: 101;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  margin-left: -14px;
+}
+
+html.custom-cursor .cyber-cursor[data-active="true"] .cyber-cursor__trail,
+html.custom-cursor .cyber-cursor[data-active="true"] .cyber-cursor__reticle {
+  opacity: 1;
+}
+
+html.custom-cursor .cyber-cursor[data-text="true"] .cyber-cursor__trail,
+html.custom-cursor .cyber-cursor[data-text="true"] .cyber-cursor__reticle {
+  opacity: 0;
+}
+
+.cyber-cursor__trail {
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  margin-left: -23px;
+}
+
+.cyber-cursor__glow {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(232, 121, 185, 0.72) 0%, rgba(196, 142, 216, 0.24) 36%, transparent 68%);
+  opacity: 0.8;
+  transform: scale(1);
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__glow {
+  opacity: 1;
+  transform: scale(1.6);
+}
+
+.cyber-cursor__ring {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(135, 150, 196, 0.7);
+  border-radius: 2px;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.cyber-cursor__bracket {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--lilac);
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.cyber-cursor__bracket--nw {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.cyber-cursor__bracket--ne {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.cyber-cursor__bracket--sw {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.cyber-cursor__bracket--se {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__ring {
+  border-color: var(--pink);
+  box-shadow: 0 0 12px rgba(232, 121, 185, 0.45);
+  transform: scale(1.2);
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__bracket {
+  border-color: var(--pink);
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__bracket--nw {
+  transform: translate(-4px, -4px);
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__bracket--ne {
+  transform: translate(4px, -4px);
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__bracket--sw {
+  transform: translate(-4px, 4px);
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__bracket--se {
+  transform: translate(4px, 4px);
+}
+
+.cyber-cursor[data-down="true"] .cyber-cursor__bracket--nw {
+  transform: translate(2px, 2px);
+}
+
+.cyber-cursor[data-down="true"] .cyber-cursor__bracket--ne {
+  transform: translate(-2px, 2px);
+}
+
+.cyber-cursor[data-down="true"] .cyber-cursor__bracket--sw {
+  transform: translate(2px, -2px);
+}
+
+.cyber-cursor[data-down="true"] .cyber-cursor__bracket--se {
+  transform: translate(-2px, -2px);
+}
+
+.cyber-cursor__cross {
+  position: absolute;
+  inset: 11px;
+}
+
+.cyber-cursor__cross::before,
+.cyber-cursor__cross::after {
+  content: "";
+  position: absolute;
+  background: var(--steel);
+}
+
+.cyber-cursor__cross::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.cyber-cursor__cross::after {
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__cross::before,
+.cyber-cursor[data-hot="true"] .cyber-cursor__cross::after {
+  background: var(--pink);
+}
+
+.cyber-cursor__dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease;
+}
+
+.cyber-cursor[data-hot="true"] .cyber-cursor__dot {
+  transform: translate(-50%, -50%) scale(1.7);
+}
+
+.cyber-cursor__burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--pink);
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.45);
+}
+
+html.custom-cursor,
+html.custom-cursor body,
+html.custom-cursor body * {
+  cursor: none !important;
+}
+
+html.custom-cursor :is(
+  textarea,
+  select,
+  [contenteditable="true"],
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="image"])
+),
+html.custom-cursor :is(textarea, [contenteditable="true"]) * {
+  cursor: text !important;
+}
+
+html.custom-cursor select,
+html.custom-cursor select * {
+  cursor: auto !important;
 }
