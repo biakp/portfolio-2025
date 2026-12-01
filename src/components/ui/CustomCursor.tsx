@@ -1,239 +1,213 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useEffect, useRef } from "react";
 
+const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+const REDUCE_MOTION = "(prefers-reduced-motion: reduce)";
+
+const HOT_SELECTOR = [
+  "a[href]",
+  "button",
+  "[role='button']",
+  "[role='tab']",
+  "[role='switch']",
+  "summary",
+  "label",
+  "input[type='button']",
+  "input[type='submit']",
+  "input[type='reset']",
+  "input[type='checkbox']",
+  "input[type='radio']",
+].join(",");
+
+const TEXT_ENTRY_SELECTOR = [
+  "textarea",
+  "select",
+  "[contenteditable='true']",
+  "input:not([type='button']):not([type='submit']):not([type='reset']):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='image'])",
+].join(",");
+
+/**
+ * HUD reticle that follows the pointer on fine-pointer devices.
+ * Position writes stay on the compositor (transform + rAF). Touch and
+ * reduced-motion sessions keep the native cursor.
+ */
 export function CustomCursor() {
-  const [isHovering, setIsHovering] = useState(false);
-  const [cursorText, setCursorText] = useState("");
-  const [cursorType, setCursorType] = useState<"default" | "pointer" | "text">("default");
-  const [isMobile, setIsMobile] = useState(false);
-
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-
-  const springConfig = { damping: 30, stiffness: 400, mass: 0.5 };
-  const cursorXSpring = useSpring(cursorX, springConfig);
-  const cursorYSpring = useSpring(cursorY, springConfig);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reticleRef = useRef<HTMLDivElement>(null);
+  const trailRef = useRef<HTMLDivElement>(null);
+  const burstRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    // Check if device is mobile
-    const checkMobile = () => {
-      const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-                            window.innerWidth < 768 ||
-                            'ontouchstart' in window;
-      setIsMobile(isMobileDevice);
+    const root = rootRef.current;
+    const reticle = reticleRef.current;
+    const trail = trailRef.current;
+    const burst = burstRef.current;
+    if (!root || !reticle || !trail || !burst) return;
+
+    const fine = window.matchMedia(FINE_POINTER);
+    const reduce = window.matchMedia(REDUCE_MOTION);
+    const html = document.documentElement;
+
+    let enabled = false;
+    let raf = 0;
+    let visible = false;
+    let hot = false;
+    let text = false;
+    let hasPointer = false;
+    let pointerX = 0;
+    let pointerY = 0;
+    let trailX = 0;
+    let trailY = 0;
+    let pressTimer = 0;
+    let pressFrame = 0;
+
+    const setEnabled = () => {
+      enabled = fine.matches && !reduce.matches;
+      html.classList.toggle("custom-cursor", enabled);
+      if (!enabled) {
+        visible = false;
+        delete root.dataset.active;
+        delete root.dataset.hot;
+        delete root.dataset.text;
+        delete root.dataset.down;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      }
     };
 
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
+    const syncTarget = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return;
+      const isText = Boolean(target.closest(TEXT_ENTRY_SELECTOR));
+      const isHot = !isText && Boolean(target.closest(HOT_SELECTOR));
+      if (isText !== text) {
+        text = isText;
+        if (isText) root.dataset.text = "true";
+        else delete root.dataset.text;
+      }
+      if (isHot !== hot) {
+        hot = isHot;
+        if (isHot) root.dataset.hot = "true";
+        else delete root.dataset.hot;
+      }
+    };
+
+    const tick = () => {
+      trailX += (pointerX - trailX) * 0.16;
+      trailY += (pointerY - trailY) * 0.16;
+      reticle.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0)`;
+      trail.style.transform = `translate3d(${trailX}px, ${trailY}px, 0)`;
+      const dx = pointerX - trailX;
+      const dy = pointerY - trailY;
+      if (dx * dx + dy * dy > 0.2) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        trail.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0)`;
+        raf = 0;
+      }
+    };
+
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    const show = () => {
+      if (visible) return;
+      visible = true;
+      root.dataset.active = "true";
+    };
+
+    const hide = () => {
+      visible = false;
+      hot = false;
+      text = false;
+      delete root.dataset.active;
+      delete root.dataset.hot;
+      delete root.dataset.text;
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (!enabled || event.pointerType === "touch") return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (!hasPointer) {
+        hasPointer = true;
+        trailX = pointerX;
+        trailY = pointerY;
+      }
+      show();
+      syncTarget(event.target);
+      queue();
+    };
+
+    const onOver = (event: PointerEvent) => {
+      if (!enabled || event.pointerType === "touch") return;
+      syncTarget(event.target);
+    };
+
+    const onDown = (event: PointerEvent) => {
+      if (!enabled || event.pointerType === "touch") return;
+      delete root.dataset.down;
+      cancelAnimationFrame(pressFrame);
+      // Two frames so the snap transition restarts without reading layout.
+      pressFrame = requestAnimationFrame(() => {
+        pressFrame = requestAnimationFrame(() => {
+          if (!enabled) return;
+          root.dataset.down = "true";
+        });
+      });
+      window.clearTimeout(pressTimer);
+      pressTimer = window.setTimeout(() => {
+        delete root.dataset.down;
+      }, 180);
+      burst.animate(
+        [
+          { transform: "translate(-50%, -50%) scale(0.45)", opacity: 0.95 },
+          { transform: "translate(-50%, -50%) scale(1.9)", opacity: 0 },
+        ],
+        { duration: 440, easing: "cubic-bezier(.16, 1, .3, 1)" },
+      );
+    };
+
+    setEnabled();
+    fine.addEventListener("change", setEnabled);
+    reduce.addEventListener("change", setEnabled);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerover", onOver, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    document.documentElement.addEventListener("mouseleave", hide);
+    window.addEventListener("blur", hide);
 
     return () => {
-      window.removeEventListener('resize', checkMobile);
+      if (raf) cancelAnimationFrame(raf);
+      cancelAnimationFrame(pressFrame);
+      window.clearTimeout(pressTimer);
+      html.classList.remove("custom-cursor");
+      fine.removeEventListener("change", setEnabled);
+      reduce.removeEventListener("change", setEnabled);
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerover", onOver);
+      window.removeEventListener("pointerdown", onDown);
+      document.documentElement.removeEventListener("mouseleave", hide);
+      window.removeEventListener("blur", hide);
     };
   }, []);
 
-  useEffect(() => {
-    // Return early if mobile
-    if (isMobile) {
-      return;
-    }
-
-    const moveCursor = (e: MouseEvent) => {
-      cursorX.set(e.clientX - 16);
-      cursorY.set(e.clientY - 16);
-    };
-
-    const handleMouseEnter = () => setIsHovering(true);
-    const handleMouseLeave = () => {
-      setIsHovering(false);
-      setCursorText("");
-      setCursorType("default");
-    };
-
-    window.addEventListener("mousemove", moveCursor);
-
-    // Add event listeners for hoverable elements
-    const addCursorListeners = () => {
-      // Buttons and links
-      const hoverableElements = document.querySelectorAll(
-        'a, button, [role="button"], .cyber-cursor-pointer'
-      );
-      
-      hoverableElements.forEach((el) => {
-        el.addEventListener("mouseenter", handleMouseEnter);
-        el.addEventListener("mouseleave", handleMouseLeave);
-        
-        // Add specific cursor types
-        if (el.tagName === "A" || el.classList.contains("cyber-cursor-pointer")) {
-          el.addEventListener("mouseenter", () => setCursorType("pointer"));
-        }
-        if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-          el.addEventListener("mouseenter", () => setCursorType("text"));
-        }
-      });
-
-      // Special elements with custom text
-      const projectCards = document.querySelectorAll('[data-cursor-text]');
-      projectCards.forEach((el) => {
-        el.addEventListener("mouseenter", () => {
-          setCursorText((el as HTMLElement).dataset.cursorText || "");
-          setCursorType("pointer");
-        });
-        el.addEventListener("mouseleave", () => {
-          setCursorText("");
-          setCursorType("default");
-        });
-      });
-    };
-
-    // Initial setup
-    addCursorListeners();
-
-    // Re-run when DOM changes (for dynamic content)
-    const observer = new MutationObserver(addCursorListeners);
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    return () => {
-      window.removeEventListener("mousemove", moveCursor);
-      observer.disconnect();
-    };
-  }, [cursorX, cursorY, isMobile]);
-
-  // Don't render cursor on mobile devices
-  if (isMobile) {
-    return null;
-  }
-
-  const getCursorVariants = () => {
-    switch (cursorType) {
-      case "pointer":
-        return {
-          default: {
-            scale: 1,
-            backgroundColor: "rgba(69, 93, 255, 0.2)",
-            border: "2px solid #455dff",
-          },
-          hover: {
-            scale: 1.2,
-            backgroundColor: "rgba(69, 93, 255, 0.3)",
-            border: "2px solid #6b7cff",
-          },
-        };
-      case "text":
-        return {
-          default: {
-            scale: 1,
-            backgroundColor: "rgba(107, 124, 255, 0.2)",
-            border: "2px solid #6b7cff",
-          },
-          hover: {
-            scale: 1.1,
-            backgroundColor: "rgba(107, 124, 255, 0.3)",
-            border: "2px solid #455dff",
-          },
-        };
-      default:
-        return {
-          default: {
-            scale: 1,
-            backgroundColor: "rgba(255, 255, 255, 0.1)",
-            border: "1px solid rgba(255, 255, 255, 0.3)",
-          },
-          hover: {
-            scale: 1.1,
-            backgroundColor: "rgba(69, 93, 255, 0.2)",
-            border: "2px solid #455dff",
-          },
-        };
-    }
-  };
-
-  const cursorVariants = getCursorVariants();
-
   return (
-    <>
-      {/* Hide default cursor only on desktop */}
-      <style jsx global>{`
-        @media (min-width: 768px) {
-          * {
-            cursor: none !important;
-          }
-        }
-      `}</style>
-
-      {/* Custom cursor */}
-      <motion.div
-        className="fixed top-0 left-0 w-8 h-8 pointer-events-none z-[9999] mix-blend-difference"
-        style={{
-          x: cursorXSpring,
-          y: cursorYSpring,
-        }}
-        animate={isHovering ? "hover" : "default"}
-        variants={cursorVariants}
-        transition={{
-          type: "spring",
-          stiffness: 300,
-          damping: 25,
-          mass: 0.8,
-        }}
-      >
-        {/* Main cursor dot */}
-        <motion.div
-          className="w-full h-full rounded-full border backdrop-blur-sm"
-          style={{
-            clipPath: cursorType === "pointer" 
-              ? 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))'
-              : undefined
-          }}
-        >
-          {/* Cyber corners for pointer type */}
-          {cursorType === "pointer" && (
-            <>
-              <div 
-                className="absolute top-0 right-0 w-1 h-1 bg-primary"
-                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%)' }}
-              />
-              <div 
-                className="absolute bottom-0 left-0 w-1 h-1 bg-primary"
-                style={{ clipPath: 'polygon(0 0, 0 100%, 100% 100%)' }}
-              />
-            </>
-          )}
-        </motion.div>
-
-        {/* Cursor text */}
-        {cursorText && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-2 py-1 bg-primary text-background text-xs font-mono whitespace-nowrap rounded"
-            style={{
-              clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))'
-            }}
-          >
-            {cursorText}
-          </motion.div>
-        )}
-      </motion.div>
-
-      {/* Cursor trail effect */}
-      <motion.div
-        className="fixed top-0 left-0 w-4 h-4 pointer-events-none z-[9998] mix-blend-difference"
-        style={{
-          x: cursorXSpring,
-          y: cursorYSpring,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 100,
-          damping: 20,
-          mass: 0.5,
-        }}
-      >
-        <div className="w-full h-full rounded-full bg-accent opacity-20" />
-      </motion.div>
-    </>
+    <div ref={rootRef} className="cyber-cursor" aria-hidden="true">
+      <div ref={trailRef} className="cyber-cursor__trail">
+        <span className="cyber-cursor__glow" />
+      </div>
+      <div ref={reticleRef} className="cyber-cursor__reticle">
+        <span className="cyber-cursor__ring" />
+        <span className="cyber-cursor__bracket cyber-cursor__bracket--nw" />
+        <span className="cyber-cursor__bracket cyber-cursor__bracket--ne" />
+        <span className="cyber-cursor__bracket cyber-cursor__bracket--sw" />
+        <span className="cyber-cursor__bracket cyber-cursor__bracket--se" />
+        <span className="cyber-cursor__cross" />
+        <span className="cyber-cursor__dot" />
+        <span ref={burstRef} className="cyber-cursor__burst" />
+      </div>
+    </div>
   );
 }

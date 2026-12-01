@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Plus_Jakarta_Sans, Silkscreen, Space_Mono } from "next/font/google";
 import { LanguageProvider } from "@/components/portfolio/i18n";
 import { SkipLink } from "@/components/portfolio/ui";
+import { CustomCursor } from "@/components/ui/CustomCursor";
 import "./globals.css";
 
 const outfit = Plus_Jakarta_Sans({
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
         <LanguageProvider>
+          <CustomCursor />
           <SkipLink />
           <main id="main-content">{children}</main>
         </LanguageProvider>
