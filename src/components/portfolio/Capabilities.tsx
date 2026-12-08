@@ -32,7 +32,7 @@ export function Capabilities() {
 
   return (
     <section id="capabilities" className="mx-auto max-w-[1180px] px-4 py-14 sm:px-6 sm:py-20">
-      <Sys index="01">{t.nav.capabilities}</Sys>
+      <Sys index="02">{t.nav.capabilities}</Sys>
       <div className="mt-2 grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(16rem,0.8fr)] md:items-end">
         <h2 className="font-display text-4xl leading-[0.95] font-semibold sm:text-5xl">{t.capTitle}</h2>
         <p className="text-base leading-relaxed text-[#9A92AA]">{t.capIntro}</p>

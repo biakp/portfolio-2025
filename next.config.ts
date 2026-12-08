@@ -1,5 +1,16 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+const scriptSrc = [
+  "script-src",
+  "'self'",
+  "'unsafe-inline'",
+  isDev ? "'unsafe-eval'" : "",
+  "https://fonts.googleapis.com",
+]
+  .filter(Boolean)
+  .join(" ");
+
 const nextConfig: NextConfig = {
   async redirects() {
     return [
@@ -40,7 +51,7 @@ const nextConfig: NextConfig = {
           // Content Security Policy
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'"
+            value: `default-src 'self'; ${scriptSrc}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'`
           },
           // Permissions policy
           {
@@ -51,9 +62,6 @@ const nextConfig: NextConfig = {
       }
     ];
   },
-  
-  // External packages for server components
-  serverExternalPackages: ['nodemailer']
 };
 
 export default nextConfig;

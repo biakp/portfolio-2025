@@ -109,8 +109,7 @@ export function Hero() {
       </article>
 
       <article className="tile area-how bg-[#111118] p-5 text-[#F1EDF7] sm:p-7">
-        <Kicker>{t.howTitle}</Kicker>
-        <h2 className="font-display mt-3 text-3xl leading-none font-semibold sm:text-4xl">{t.howTitle}</h2>
+        <h2 className="font-display text-3xl leading-none font-semibold sm:text-4xl">{t.howTitle}</h2>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#9A92AA]">{t.howBody}</p>
         <ul className="mt-5 grid gap-2 sm:grid-cols-3">
           {t.facts.map((fact) => (

@@ -9,7 +9,7 @@ export function Experience() {
 
   return (
     <section id="experience" className="mx-auto max-w-[1180px] px-4 py-14 sm:px-6 sm:py-20">
-      <Sys index="03">{t.nav.experience}</Sys>
+      <Sys index="01">{t.nav.experience}</Sys>
       <h2 className="font-display mt-2 max-w-xl text-4xl leading-[0.95] font-semibold sm:text-5xl">{t.experienceTitle}</h2>
       <div className="mt-6 grid gap-4 sm:gap-5 md:grid-cols-3">
         {roles.map((role) => (

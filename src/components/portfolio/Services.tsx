@@ -11,7 +11,7 @@ export function Services() {
     <section id="services" className="mx-auto max-w-[1180px] px-4 py-14 sm:px-6 sm:py-20">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Sys index="02">{t.nav.services}</Sys>
+          <Sys index="03">{t.nav.services}</Sys>
           <h2 className="font-display mt-2 text-4xl leading-[0.95] font-semibold sm:text-5xl">{t.servicesTitle}</h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#9A92AA]">{t.servicesIntro}</p>
         </div>
