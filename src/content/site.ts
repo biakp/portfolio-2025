@@ -22,6 +22,52 @@ export function mailHref(subject: string, body: string) {
   return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/** Year Bea started in web development. Career length is this year minus the start year. */
+export const CAREER_START_YEAR = 2017;
+
+export function careerYears(now: Date = new Date()): number {
+  return now.getFullYear() - CAREER_START_YEAR;
+}
+
+const WEB_DEV_YEARS = careerYears();
+
+const CARDINAL_EN = [
+  "Zero",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+];
+
+const CARDINAL_PT = [
+  "Zero",
+  "Um",
+  "Dois",
+  "Três",
+  "Quatro",
+  "Cinco",
+  "Seis",
+  "Sete",
+  "Oito",
+  "Nove",
+  "Dez",
+  "Onze",
+  "Doze",
+];
+
+function careerYearsWord(lang: Lang): string {
+  const words = lang === "en" ? CARDINAL_EN : CARDINAL_PT;
+  return words[WEB_DEV_YEARS] ?? String(WEB_DEV_YEARS);
+}
+
 export interface Copy {
   skip: string;
   langLabel: string;
@@ -117,15 +163,15 @@ export const copy: Record<Lang, Copy> = {
     availablePoints: [
       "Remote roles",
       "Fixed-price Shopify projects",
-      "Tubarão, SC, Brazil",
+      "Balneário Arroio do Silva, SC, Brazil",
       "UTC−3 · overlap with US & EU",
     ],
     languagesTitle: "Languages",
     languagesBody: "Native Portuguese. Fluent English. This page switches instantly.",
     howTitle: "How I work",
     howBody:
-      "Eight years in web development, four of them specialized in Shopify and Liquid: Online Store 2.0, JSON templates and schemas, fast debugging, performance, and accessibility. I do my best work on async remote teams — a written queue in Jira or Trello, and a clear written status at the end of the day. I studied cybersecurity and I keep a strong interest in AI and QA automation.",
-    facts: ["8 years in web development", "4 years in Shopify & Liquid", "Written queue, written daily status"],
+      `${careerYearsWord("en")} years in web development, four of them specialized in Shopify and Liquid: Online Store 2.0, JSON templates and schemas, fast debugging, performance, and accessibility. I do my best work on async remote teams — a written queue in Jira or Trello, and a clear written status at the end of the day. I studied cybersecurity and I keep a strong interest in AI and QA automation.`,
+    facts: [`${WEB_DEV_YEARS} years in web development`, "4 years in Shopify & Liquid", "Written queue, written daily status"],
     recruiterKicker: "Recruiters",
     clientKicker: "Studios & stores",
     recruiterTitle: "Hiring a remote front\u2011end?",
@@ -214,7 +260,7 @@ export const copy: Record<Lang, Copy> = {
     contactTitle: "Write to Bea",
     contactBody: "Roles, retainers, and one-off Shopify fixes all start in the same place: an email.",
     emailLabel: "Email",
-    footer: "Tubarão, SC, Brazil · Remote (UTC−3)",
+    footer: "Balneário Arroio do Silva, SC, Brazil · Remote (UTC−3)",
     roleSubject: "Remote Front-End / Shopify role",
     roleBody: "Hello Bea,\n\nI'm hiring for a remote front-end / Shopify role.\n\n",
     projectSubject: "Shopify project",
@@ -242,15 +288,15 @@ export const copy: Record<Lang, Copy> = {
     availablePoints: [
       "Vagas remotas",
       "Projetos Shopify com preço fechado",
-      "Tubarão, SC, Brasil",
+      "Balneário Arroio do Silva, SC, Brasil",
       "UTC−3 · sobreposição com EUA e Europa",
     ],
     languagesTitle: "Idiomas",
     languagesBody: "Português nativo. Inglês fluente. Esta página troca na hora.",
     howTitle: "Como eu trabalho",
     howBody:
-      "Oito anos em desenvolvimento web, quatro deles especializados em Shopify e Liquid: Online Store 2.0, templates e schemas JSON, depuração rápida, performance e acessibilidade. Trabalho melhor em times remotos assíncronos — fila escrita no Jira ou no Trello e um status claro, por escrito, no fim do dia. Estudei cibersegurança e tenho um interesse forte em IA e automação de QA.",
-    facts: ["8 anos em desenvolvimento web", "4 anos em Shopify e Liquid", "Fila escrita, status diário por escrito"],
+      `${careerYearsWord("pt")} anos em desenvolvimento web, quatro deles especializados em Shopify e Liquid: Online Store 2.0, templates e schemas JSON, depuração rápida, performance e acessibilidade. Trabalho melhor em times remotos assíncronos — fila escrita no Jira ou no Trello e um status claro, por escrito, no fim do dia. Estudei cibersegurança e tenho um interesse forte em IA e automação de QA.`,
+    facts: [`${WEB_DEV_YEARS} anos em desenvolvimento web`, "4 anos em Shopify e Liquid", "Fila escrita, status diário por escrito"],
     recruiterKicker: "Recrutamento",
     clientKicker: "Estúdios e lojas",
     recruiterTitle: "Contratando front-end remoto?",
@@ -339,7 +385,7 @@ export const copy: Record<Lang, Copy> = {
     contactTitle: "Escreve para a Bea",
     contactBody: "Vaga, parceria ou um conserto pontual na Shopify: tudo começa no mesmo lugar, um e-mail.",
     emailLabel: "E-mail",
-    footer: "Tubarão, SC, Brasil · Remoto (UTC−3)",
+    footer: "Balneário Arroio do Silva, SC, Brasil · Remoto (UTC−3)",
     roleSubject: "Vaga remota de Front-End / Shopify",
     roleBody: "Olá, Bea,\n\nEstou contratando para uma vaga remota de front-end / Shopify.\n\n",
     projectSubject: "Projeto Shopify",

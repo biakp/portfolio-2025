@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Bea Knabben — Front-End & Shopify Developer",
   description:
-    "Beatriz Knabben (Bea), front-end and Shopify Online Store 2.0 developer in Tubarão, Brazil. Remote roles and fixed-price Shopify fixes. Native Portuguese, fluent English.",
+    "Beatriz Knabben (Bea), front-end and Shopify Online Store 2.0 developer in Balneário Arroio do Silva, SC, Brazil. Remote roles and fixed-price Shopify fixes. Native Portuguese, fluent English.",
   keywords: [
     "Beatriz Knabben",
     "Bea Knabben",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     url: siteUrl,
     title: "Bea Knabben — Front-End & Shopify Developer",
     description:
-      "Online Store 2.0 specialist. Remote front-end roles and fixed-price Shopify fixes. Tubarão, SC, Brazil.",
+      "Online Store 2.0 specialist. Remote front-end roles and fixed-price Shopify fixes. Balneário Arroio do Silva, SC, Brazil.",
     siteName: "Bea Knabben",
   },
   robots: { index: true, follow: true },
@@ -82,7 +82,7 @@ const personJsonLd = {
   url: siteUrl,
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Tubarão",
+    addressLocality: "Balneário Arroio do Silva",
     addressRegion: "SC",
     addressCountry: "BR",
   },
