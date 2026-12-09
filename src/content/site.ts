@@ -393,7 +393,7 @@ export const roles: Role[] = [
       en: "Front-End Developer & Shopify Specialist",
       pt: "Desenvolvedora Front-End e especialista Shopify",
     },
-    meta: { en: "2016 – Present · Remote", pt: "2016 – atual · Remoto" },
+    meta: { en: "2017 – Present · Remote", pt: "2017 – atual · Remoto" },
     body: {
       en: "Responsive interfaces in React, Vue, Tailwind CSS, Shopify (Liquid), Webflow, and WordPress/WooCommerce. Fixed-price Shopify theme fixes and improvements.",
       pt: "Interfaces responsivas em React, Vue, Tailwind CSS, Shopify (Liquid), Webflow e WordPress/WooCommerce. Correções e melhorias de tema Shopify com preço fechado.",
@@ -645,7 +645,7 @@ export interface Service {
   summary: Record<Lang, string>;
   turnaround: Record<Lang, string>;
   usd: string;
-  brl: Record<Lang, string>;
+  brl: number;
 }
 
 export const services: Service[] = [
@@ -659,7 +659,7 @@ export const services: Service[] = [
     },
     turnaround: { en: "24h", pt: "24h" },
     usd: "US$89",
-    brl: { en: "R$290", pt: "R$ 290" },
+    brl: 290,
   },
   {
     id: "conversion",
@@ -671,7 +671,7 @@ export const services: Service[] = [
     },
     turnaround: { en: "24–48h", pt: "24–48h" },
     usd: "US$199",
-    brl: { en: "R$690", pt: "R$ 690" },
+    brl: 690,
   },
   {
     id: "speed",
@@ -683,7 +683,7 @@ export const services: Service[] = [
     },
     turnaround: { en: "48h", pt: "48h" },
     usd: "US$199",
-    brl: { en: "R$690", pt: "R$ 690" },
+    brl: 690,
   },
   {
     id: "a11y",
@@ -695,7 +695,7 @@ export const services: Service[] = [
     },
     turnaround: { en: "5 business days", pt: "5 dias úteis" },
     usd: "US$300",
-    brl: { en: "R$1,090", pt: "R$ 1.090" },
+    brl: 1090,
   },
   {
     id: "deep",
@@ -707,16 +707,37 @@ export const services: Service[] = [
     },
     turnaround: { en: "48–72h", pt: "48–72h" },
     usd: "US$399",
-    brl: { en: "R$1,490", pt: "R$ 1.490" },
+    brl: 1490,
   },
 ];
 
 export const categories: Category[] = ["theme", "conversion", "performance", "access", "interface"];
 
+const brlLocale: Record<Lang, string> = {
+  en: "en",
+  pt: "pt-BR",
+};
+
+export function formatBrl(amount: number, lang: Lang) {
+  return new Intl.NumberFormat(brlLocale[lang], {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
 export function priceFor(service: Service, currency: Currency, lang: Lang) {
-  return currency === "usd" ? service.usd : service.brl[lang];
+  return currency === "usd" ? service.usd : formatBrl(service.brl, lang);
 }
 
 export function formatCount(template: string, count: number) {
   return template.replace("{n}", String(count));
 }
+
+export const LANG_COOKIE = "bea-lang";
+
+export const documentTitle: Record<Lang, string> = {
+  en: "Bea Knabben — Front-End & Shopify Developer",
+  pt: "Bea Knabben — Desenvolvedora Front-End & Shopify",
+};

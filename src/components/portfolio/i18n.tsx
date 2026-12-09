@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { copy, type Copy, type Currency, type Lang } from "@/content/site";
+import { copy, documentTitle, LANG_COOKIE, type Copy, type Currency, type Lang } from "@/content/site";
 
-const LANG_KEY = "bea-lang";
+const LANG_KEY = LANG_COOKIE;
 const CURRENCY_KEY = "bea-currency";
 
 interface I18nValue {
@@ -40,11 +40,20 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     if (!ready) return;
     window.localStorage.setItem(LANG_KEY, lang);
     window.localStorage.setItem(CURRENCY_KEY, currency);
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${LANG_KEY}=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
     document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
-    document.title =
-      lang === "pt"
-        ? "Bea Knabben — Desenvolvedora Front-End & Shopify"
-        : "Bea Knabben — Front-End & Shopify Developer";
+
+    const title = documentTitle[lang];
+    const applyTitle = () => {
+      if (document.title !== title) document.title = title;
+    };
+    applyTitle();
+    // Next reapplies the root metadata title after hydration. Reassert after that pass.
+    const timers = [0, 50, 300, 1000].map((ms) => window.setTimeout(applyTitle, ms));
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
   }, [lang, currency, ready]);
 
   const setLang = (next: Lang) => {

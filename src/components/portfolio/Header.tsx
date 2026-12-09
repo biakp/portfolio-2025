@@ -4,9 +4,9 @@ import { CvLink, LanguageToggle } from "@/components/portfolio/ui";
 import { useI18n } from "@/components/portfolio/i18n";
 
 const links = [
+  ["experience", "#experience"],
   ["capabilities", "#capabilities"],
   ["services", "#services"],
-  ["experience", "#experience"],
   ["about", "#about"],
   ["contact", "#contact"],
 ] as const;

@@ -69,6 +69,7 @@ export const metadata: Metadata = {
     siteName: "Bea Knabben",
   },
   robots: { index: true, follow: true },
+  twitter: { card: "summary_large_image" },
 };
 
 const personJsonLd = {
